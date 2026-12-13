@@ -1,4 +1,0 @@
-source "https://rubygems.org"
-
-# Solargraph needs Prism 2, while Ruby LSP still needs Prism 1.
-gem "solargraph"

@@ -45,8 +45,6 @@ group :development, :test do
   # Detect inconsistencies between models and DB schema [https://github.com/djezzzl/database_consistency]
   gem "database_consistency", require: false
 
-  gem "ruby-lsp"
-
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 

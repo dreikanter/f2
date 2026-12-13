@@ -23,14 +23,6 @@ bin/rubocop -f github
 
 Ruby version: see `.ruby-version`
 
-Solargraph uses a separate bundle because it requires a different version of Prism
-from Ruby LSP. To use Solargraph in an editor, run these commands from the project root.
-
-```bash
-BUNDLE_GEMFILE=tools/solargraph/Gemfile bundle install
-BUNDLE_GEMFILE=tools/solargraph/Gemfile bundle exec solargraph stdio
-```
-
 ## Architecture
 
 - **Feed refresh workflow**: Load → Process → Filter → Persist → Normalize → Publish
