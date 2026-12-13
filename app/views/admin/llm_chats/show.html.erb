@@ -51,7 +51,7 @@
         <% message.server_tool_calls.each do |call| %>
           <% card.with_section(class: "space-y-2 px-5 py-4", data: { key: "ai_history.tool_call" }) do %>
             <h4 class="font-medium text-heading"><%= call.type.humanize %></h4>
-            <% if (query = call.input.is_a?(Hash) && call.input[:query]).present? %>
+            <% if (query = call.input.is_a?(Hash) && call.input["query"]).present? %>
               <p class="break-words text-sm text-body" data-key="ai_history.search_query"><%= query %></p>
             <% end %>
             <pre class="overflow-x-auto whitespace-pre text-sm text-body"><%= JSON.pretty_generate(call.raw || call.to_h) %></pre>

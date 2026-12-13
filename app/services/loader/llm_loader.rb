@@ -23,9 +23,12 @@ module Loader
 
       response.content
     rescue StandardError => error
-      chat&.fail!(error)
+      # RubyLLM wraps both connection failures and read timeouts. Keep their
+      # distinct Faraday categories in chat history and deadline handling.
+      failure = error.is_a?(RubyLLM::ConnectionError) && error.cause.is_a?(Faraday::Error) ? error.cause : error
+      chat&.fail!(failure)
 
-      case error
+      case failure
       when Faraday::TimeoutError
         raise ExecutionLimitExceeded, "AI request exceeded its deadline."
       when RubyLLM::Error, Faraday::Error

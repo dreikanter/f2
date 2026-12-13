@@ -45,12 +45,8 @@ group :development, :test do
   # Detect inconsistencies between models and DB schema [https://github.com/djezzzl/database_consistency]
   gem "database_consistency", require: false
 
-  gem "ruby-lsp"
-
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
-
-  gem "solargraph"
 
   # Test data factories [https://github.com/thoughtbot/factory_bot]
   gem "factory_bot_rails"
@@ -102,7 +98,7 @@ gem "marcel"
 gem "mission_control-jobs"
 gem "pundit"
 gem "resend"
-gem "ruby_llm", "2.1.1"
+gem "ruby_llm", "2.2.3"
 gem "svix"
 gem "heatmap-builder", github: "dreikanter/heatmap-builder"
 gem "with_advisory_lock"
