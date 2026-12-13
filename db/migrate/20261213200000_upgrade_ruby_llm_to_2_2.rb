@@ -18,9 +18,13 @@ class UpgradeRubyLlmTo22 < ActiveRecord::Migration[8.2]
       t.decimal :characters_cost, :audio_seconds_cost, :search_units_cost, precision: 16, scale: 10
     end
 
-    operations = "'chat', 'embedding', 'moderation', 'image', 'speech', 'transcription', 'ocr', 'rerank', 'judgment', 'video', 'research'"
-    remove_check_constraint :ruby_llm_usages, "operation IN (#{operations})", name: "ruby_llm_usages_operation_check"
-    add_check_constraint :ruby_llm_usages, "operation IN (#{operations}, 'code_execution')", name: "ruby_llm_usages_operation_check"
+    # Restoring the old constraint would reject usage already recorded by 2.2.
+    up_only do
+      remove_check_constraint :ruby_llm_usages, name: "ruby_llm_usages_operation_check"
+      add_check_constraint :ruby_llm_usages,
+        "operation IN ('chat', 'embedding', 'moderation', 'image', 'speech', 'transcription', 'ocr', 'rerank', 'judgment', 'video', 'research', 'code_execution')",
+        name: "ruby_llm_usages_operation_check"
+    end
 
     create_table :ruby_llm_queued_messages, id: :uuid, default: -> { "uuidv7()" } do |t|
       t.references :chat, polymorphic: true, type: :uuid, null: false
