@@ -132,6 +132,7 @@ class FeedPreviewWorkflowTest < ActiveSupport::TestCase
     connection_error = error.cause
     assert_kind_of RubyLLM::ConnectionError, connection_error
     assert_kind_of Net::ReadTimeout, connection_error.cause.cause
+    assert_equal "Faraday::TimeoutError", LlmChat.sole.error_category
     event = Event.find_by!(type: "feed_preview", subject: credential)
     assert_equal "failed", event.metadata["status"]
     assert_equal error.message, event.message

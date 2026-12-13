@@ -168,6 +168,7 @@ class FeedPreviewJobTest < ActiveJob::TestCase
     connection_error = reports.sole.error.cause
     assert_kind_of RubyLLM::ConnectionError, connection_error
     assert_kind_of Net::OpenTimeout, connection_error.cause.cause
+    assert_equal "Faraday::ConnectionFailed", LlmChat.sole.error_category
     assert preview.reload.failed?
     assert_not preview.execution_limit_exceeded?
     assert_requested request, times: 1
