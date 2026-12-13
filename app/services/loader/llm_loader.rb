@@ -25,10 +25,11 @@ module Loader
     rescue StandardError => error
       chat&.fail!(error)
 
-      case error
-      when Faraday::TimeoutError
+      # ConnectionError#timeout? also includes failures to open a connection.
+      transport_error = error.is_a?(RubyLLM::ConnectionError) ? error.cause : error
+      if transport_error.is_a?(Faraday::TimeoutError)
         raise ExecutionLimitExceeded, "AI request exceeded its deadline."
-      when RubyLLM::Error, Faraday::Error
+      elsif error.is_a?(RubyLLM::Error) || error.is_a?(Faraday::Error)
         raise Loader::Error, "AI request failed. Please try again later."
       else
         raise

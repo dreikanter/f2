@@ -22,7 +22,8 @@ class LlmProvider::OpenaiTest < ActiveSupport::TestCase
     end
     WebMock.disable_net_connect!(allow_localhost: true)
 
-    assert_raises(Faraday::TimeoutError) { chat.ask("Find one item.") }
+    error = assert_raises(RubyLLM::ConnectionError) { chat.ask("Find one item.") }
+    assert_predicate error, :timeout?
   ensure
     WebMock.disable_net_connect!
     server&.close

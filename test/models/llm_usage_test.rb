@@ -1,6 +1,12 @@
 require "test_helper"
 
 class LlmUsageTest < ActiveSupport::TestCase
+  test "#to_entry should retain code execution usage without a chat" do
+    usage = create(:ruby_llm_usage, chat: nil, operation: "code_execution")
+
+    assert_equal "code_execution", usage.reload.to_entry.operation.to_s
+  end
+
   test "#estimated_cost should include persisted search charges without changing SDK token costs" do
     usage = create(:ruby_llm_usage, total_cost: "0.004", server_tool_use: { "web_search_requests" => 2 })
 

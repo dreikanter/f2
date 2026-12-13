@@ -165,7 +165,9 @@ class FeedPreviewJobTest < ActiveJob::TestCase
     reports = capture_error_reports { FeedPreviewJob.perform_now(preview.id, RUN_ID) }
 
     assert_instance_of Loader::Error, reports.sole.error
-    assert_kind_of Net::OpenTimeout, reports.sole.error.cause.cause
+    connection_error = reports.sole.error.cause
+    assert_kind_of RubyLLM::ConnectionError, connection_error
+    assert_kind_of Net::OpenTimeout, connection_error.cause.cause
     assert preview.reload.failed?
     assert_not preview.execution_limit_exceeded?
     assert_requested request, times: 1
