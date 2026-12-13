@@ -1,7 +1,9 @@
 version: 2
 updates:
 - package-ecosystem: bundler
-  directory: "/"
+  directories:
+    - "/"
+    - "/tools/solargraph"
   schedule:
     interval: daily
   open-pull-requests-limit: 10
