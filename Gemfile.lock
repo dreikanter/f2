@@ -242,7 +242,7 @@ GEM
     herb (0.11.3-x86_64-darwin)
     herb (0.11.3-x86_64-linux-gnu)
     herb (0.11.3-x86_64-linux-musl)
-    honeybadger (6.10.2)
+    honeybadger (6.10.3)
       logger
       ostruct
     httparty (0.24.3)
@@ -299,6 +299,7 @@ GEM
     mcp (1.9.0)
       json_schemer (>= 2.4)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (5.27.0)
     minitest-rails (8.1.0)
       minitest (~> 5.20)
@@ -336,6 +337,9 @@ GEM
     net-ssh (7.3.10)
       logger
     nio4r (2.7.5)
+    nokogiri (1.19.7)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-musl)
