@@ -201,7 +201,7 @@ GEM
     factory_bot_rails (6.5.1)
       factory_bot (~> 6.5)
       railties (>= 6.1.0)
-    faraday (2.15.1)
+    faraday (2.16.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -299,6 +299,7 @@ GEM
     mcp (1.9.0)
       json_schemer (>= 2.4)
     mini_mime (1.1.5)
+    mini_portile2 (2.8.9)
     minitest (5.27.0)
     minitest-rails (8.1.0)
       minitest (~> 5.20)
@@ -317,7 +318,7 @@ GEM
     multi_xml (0.9.1)
       bigdecimal (>= 3.1, < 5)
     multipart-post (2.4.1)
-    net-http (0.10.0)
+    net-http (0.11.0)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
     net-imap (0.6.9)
@@ -336,6 +337,9 @@ GEM
     net-ssh (7.3.10)
       logger
     nio4r (2.7.5)
+    nokogiri (1.19.7)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-musl)
