@@ -6,7 +6,7 @@ GIT
 
 GIT
   remote: https://github.com/rails/rails.git
-  revision: 640e7706a2423c908ad9de063efae70ca3186eb0
+  revision: fe38b17a1710f39c512eecea8726f697a39401b3
   branch: main
   specs:
     actioncable (8.2.0.alpha)
@@ -146,7 +146,7 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.9)
+    crass (1.0.10)
     cssbundling-rails (1.4.3)
       railties (>= 6.0.0)
     csv (3.3.7)
