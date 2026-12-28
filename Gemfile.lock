@@ -149,7 +149,7 @@ GEM
     crass (1.0.10)
     cssbundling-rails (1.4.3)
       railties (>= 6.0.0)
-    csv (3.3.7)
+    csv (3.4.0)
     database_consistency (3.1.4)
       activerecord (>= 3.2)
     date (3.7.1)
@@ -437,7 +437,7 @@ GEM
     regexp_parser (2.13.4)
     reline (0.8.0)
       io-console (~> 0.9)
-    resend (1.24.0)
+    resend (1.25.0)
       base64
       httparty (>= 0.22.0)
     rexml (3.4.7)
