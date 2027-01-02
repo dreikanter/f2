@@ -3,50 +3,57 @@ module Loader
   class LlmLoader < Base
     class ExecutionLimitExceeded < Loader::Error; end
 
+    DEADLINE_MESSAGE = "AI request exceeded its deadline.".freeze
+
     # @return [String] the provider's structured response
     def load
-      raise Loader::Error, "An active AI credential is required." unless feed.ai_credential&.active?
-      raise Loader::Error, "An AI model is required." if feed.ai_model.blank?
-      raise Loader::Error, "External search is not supported yet." if feed.search_credential_id.present?
+      validate_feed!
+      chat = create_chat
+      raise ExecutionLimitExceeded, DEADLINE_MESSAGE if chat.timeout!
 
-      provider = feed.ai_credential.build_llm_provider
-      chat = create_chat(provider)
-      raise ExecutionLimitExceeded, "AI request exceeded its deadline." if chat.timeout!
+      content = extract(chat)
+      raise ExecutionLimitExceeded, DEADLINE_MESSAGE unless chat.complete!
 
-      prepare_chat(chat)
-      response = chat.complete
-      unless response.stopped? && response.content.is_a?(String)
-        raise Loader::Error, "AI response did not complete."
-      end
-
-      raise ExecutionLimitExceeded, "AI request exceeded its deadline." unless chat.complete!
-
-      response.content
+      content
+    rescue RubyLLM::Error, Faraday::Error => error
+      fail_provider_request!(chat, error)
     rescue StandardError => error
-      # RubyLLM wraps both connection failures and read timeouts. Keep their
-      # distinct Faraday categories in chat history and deadline handling.
-      failure = error.is_a?(RubyLLM::ConnectionError) && error.cause.is_a?(Faraday::Error) ? error.cause : error
-      chat&.fail!(failure)
-
-      case failure
-      when Faraday::TimeoutError
-        raise ExecutionLimitExceeded, "AI request exceeded its deadline."
-      when RubyLLM::Error, Faraday::Error
-        raise Loader::Error, "AI request failed. Please try again later."
-      else
-        raise
-      end
+      chat&.fail!(error)
+      raise
     end
 
     private
 
-    def create_chat(provider)
-      # Another worker may have refreshed the persisted catalog.
-      if RubyLLM::ActiveRecord::Model.exists?
-        RubyLLM.models.load_from_store
-      else
-        RubyLLM.models.load_from_json
+    def validate_feed!
+      raise Loader::Error, "An active AI credential is required." unless feed.ai_credential&.active?
+      raise Loader::Error, "An AI model is required." if feed.ai_model.blank?
+      raise Loader::Error, "External search is not supported yet." if feed.search_credential_id.present?
+    end
+
+    def extract(chat)
+      prepare_chat(chat)
+      response = chat.complete
+      return response.content if response.stopped? && response.content.is_a?(String)
+
+      raise Loader::Error, "AI response did not complete."
+    end
+
+    def fail_provider_request!(chat, error)
+      # RubyLLM's timeout? includes connection attempts. Only a read timeout
+      # should count as an execution limit.
+      if error.is_a?(RubyLLM::ConnectionError) && error.cause.is_a?(Faraday::Error)
+        error = error.cause
       end
+
+      chat&.fail!(error)
+      raise ExecutionLimitExceeded, DEADLINE_MESSAGE if error.is_a?(Faraday::TimeoutError)
+
+      raise Loader::Error, "AI request failed. Please try again later."
+    end
+
+    def create_chat
+      provider = feed.ai_credential.build_llm_provider
+      reload_models
 
       now = Time.current
       LlmChat.create!(
@@ -65,6 +72,15 @@ module Loader
         protocol: provider.protocol,
         assume_model_exists: true
       )
+    end
+
+    # Another worker may have refreshed the persisted catalog.
+    def reload_models
+      if RubyLLM::ActiveRecord::Model.exists?
+        RubyLLM.models.load_from_store
+      else
+        RubyLLM.models.load_from_json
+      end
     end
 
     def prepare_chat(chat)
